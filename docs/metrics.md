@@ -13,6 +13,8 @@ a benchmark series of the same length.
 | `value_at_risk`, `cvar` | historical VaR / expected shortfall, as positive loss fractions |
 | `annualized_return`, `annualized_volatility` | CAGR and annualised sample std |
 | `calmar_ratio` | annualised return over absolute max drawdown |
+| `recovery_factor` | total compounded return over absolute max drawdown |
+| `martin_ratio` | annualised return over the ulcer index |
 | `profit_factor` | gross gains over gross losses |
 | `skewness`, `excess_kurtosis` | shape of the return distribution (0 for a normal) |
 | `tail_ratio` | 95th percentile gain over 5th percentile loss |

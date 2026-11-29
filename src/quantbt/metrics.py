@@ -201,6 +201,26 @@ def ulcer_index(returns) -> float:
     return float(np.sqrt(np.mean(drawdown**2)))
 
 
+def recovery_factor(returns) -> float:
+    """Total compounded return divided by the absolute max drawdown.
+
+    Returns 0.0 when there is no drawdown.
+    """
+    r = np.asarray(returns, dtype=float)
+    dd = abs(max_drawdown(r))
+    if len(r) == 0 or dd < 1e-12:
+        return 0.0
+    return float((np.prod(1.0 + r) - 1.0) / dd)
+
+
+def martin_ratio(returns, periods_per_year: int = 252) -> float:
+    """Annualised return divided by the ulcer index (0.0 if there is no drawdown)."""
+    ui = ulcer_index(returns)
+    if ui < 1e-12:
+        return 0.0
+    return annualized_return(returns, periods_per_year) / ui
+
+
 def _paired(returns, benchmark) -> tuple[np.ndarray, np.ndarray]:
     r = np.asarray(returns, dtype=float)
     b = np.asarray(benchmark, dtype=float)
