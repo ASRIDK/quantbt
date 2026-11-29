@@ -68,3 +68,22 @@ def test_summarize_risk_free_passed_to_ratios():
     assert rf["sortino"] < plain["sortino"]
     assert rf["alpha"] != plain["alpha"]
     assert rf["annualized_volatility"] == plain["annualized_volatility"]
+
+
+def test_recovery_factor():
+    from quantbt.metrics import max_drawdown, recovery_factor
+
+    r = [0.10, -0.05, 0.02, -0.03, 0.06]
+    total = 1.10 * 0.95 * 1.02 * 0.97 * 1.06 - 1
+    assert recovery_factor(r) == pytest.approx(total / abs(max_drawdown(r)))
+    assert recovery_factor([0.01, 0.02]) == 0.0  # no drawdown
+    assert recovery_factor([]) == 0.0
+
+
+def test_martin_ratio():
+    from quantbt.metrics import annualized_return, martin_ratio, ulcer_index
+
+    r = [0.10, -0.05, 0.02, -0.03, 0.06]
+    assert martin_ratio(r) == pytest.approx(annualized_return(r) / ulcer_index(r))
+    assert martin_ratio([0.01, 0.02]) == 0.0
+    assert martin_ratio([]) == 0.0
