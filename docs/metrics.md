@@ -15,6 +15,8 @@ a benchmark series of the same length.
 | `calmar_ratio` | annualised return over absolute max drawdown |
 | `recovery_factor` | total compounded return over absolute max drawdown |
 | `martin_ratio` | annualised return over the ulcer index |
+| `gain_to_pain_ratio` | sum of returns over the absolute sum of the losses |
+| `pain_index` | mean absolute drawdown |
 | `profit_factor` | gross gains over gross losses |
 | `skewness`, `excess_kurtosis` | shape of the return distribution (0 for a normal) |
 | `tail_ratio` | 95th percentile gain over 5th percentile loss |

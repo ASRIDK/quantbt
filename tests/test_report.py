@@ -87,3 +87,25 @@ def test_martin_ratio():
     assert martin_ratio(r) == pytest.approx(annualized_return(r) / ulcer_index(r))
     assert martin_ratio([0.01, 0.02]) == 0.0
     assert martin_ratio([]) == 0.0
+
+
+def test_gain_to_pain_ratio():
+    from quantbt.metrics import gain_to_pain_ratio
+
+    r = [0.10, -0.05, 0.02, -0.03, 0.06]
+    assert gain_to_pain_ratio(r) == pytest.approx(0.10 / 0.08)
+    assert gain_to_pain_ratio([0.01, 0.02]) == float("inf")
+    assert gain_to_pain_ratio([-0.01, 0.005]) == pytest.approx(-0.5)
+    assert gain_to_pain_ratio([0.0, 0.0]) == 0.0
+    assert gain_to_pain_ratio([]) == 0.0
+
+
+def test_pain_index():
+    from quantbt.metrics import pain_index, ulcer_index
+
+    assert pain_index([]) == 0.0
+    assert pain_index([0.01, 0.02]) == 0.0
+    # equity 1.0, 0.9, 0.9 * 1.0 -> drawdowns 0, -0.1, -0.1 (first sample is the start)
+    assert pain_index([-0.1, 0.0]) == pytest.approx((0 + 0.1 + 0.1) / 3)
+    r = [0.10, -0.05, 0.02, -0.03, 0.06]
+    assert 0 < pain_index(r) <= ulcer_index(r)

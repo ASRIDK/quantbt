@@ -201,6 +201,34 @@ def ulcer_index(returns) -> float:
     return float(np.sqrt(np.mean(drawdown**2)))
 
 
+def gain_to_pain_ratio(returns) -> float:
+    """Sum of all returns divided by the absolute sum of the negative returns.
+
+    Returns ``inf`` when the total is positive and there are no losses, and
+    0.0 for empty input or when nothing is gained or lost.
+    """
+    r = np.asarray(returns, dtype=float)
+    pain = -r[r < 0].sum()
+    total = r.sum()
+    if pain == 0:
+        return float("inf") if total > 0 else 0.0
+    return float(total / pain)
+
+
+def pain_index(returns) -> float:
+    """Mean absolute drawdown (as a fraction); 0.0 for empty input.
+
+    A gentler cousin of the ulcer index: drawdowns are averaged rather than
+    squared, so a single deep drawdown is penalised less.
+    """
+    r = np.asarray(returns, dtype=float)
+    if len(r) == 0:
+        return 0.0
+    equity = np.concatenate([[1.0], np.cumprod(1.0 + r)])
+    drawdown = equity / np.maximum.accumulate(equity) - 1.0
+    return float(np.mean(-drawdown))
+
+
 def recovery_factor(returns) -> float:
     """Total compounded return divided by the absolute max drawdown.
 
