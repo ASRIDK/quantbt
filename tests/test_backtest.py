@@ -10,6 +10,7 @@ from quantbt.strategy import (
     EmaCrossover,
     Macd,
     MeanReversion,
+    Momentum,
     Rsi,
     SmaCrossover,
     Stochastic,
@@ -196,3 +197,20 @@ def test_stochastic_flat_prices_never_trade_and_params_validate():
         Stochastic(window=1)
     with pytest.raises(ValueError):
         Stochastic(oversold=80, overbought=20)
+
+
+def test_momentum_follows_trend_and_exits_on_reversal():
+    closes = list(range(10, 20)) + list(range(19, 9, -1))
+    bt = Backtest(frame(closes, closes), Momentum(window=3, threshold=0.0, quantity=1))
+    bt.run()
+    assert [f.quantity for f in bt.fills] == [1.0, -1.0]
+
+
+def test_momentum_params_validate_and_short_history_is_ignored():
+    with pytest.raises(ValueError):
+        Momentum(window=0)
+    with pytest.raises(ValueError):
+        Momentum(threshold=-0.1)
+    bt = Backtest(frame([10, 11], [10, 11]), Momentum(window=5))
+    bt.run()
+    assert bt.fills == []

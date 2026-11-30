@@ -36,3 +36,5 @@ EMA of the close) is above its signal line, an EMA of the MACD line, and flat ot
 `Stochastic(window, oversold, overbought, quantity)` buys when the close-based %K (position of
 the close within the last `window` closes' range) drops below `oversold` and goes flat once it
 rises above `overbought`.
+`Momentum(window, threshold, quantity)` buys when the `window`-bar rate of change rises above
+`threshold` and goes flat once it falls below `-threshold`.

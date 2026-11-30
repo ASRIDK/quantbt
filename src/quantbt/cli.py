@@ -22,6 +22,7 @@ from .strategy import (
     EmaCrossover,
     Macd,
     MeanReversion,
+    Momentum,
     Rsi,
     SmaCrossover,
     Stochastic,
@@ -34,7 +35,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run", help="backtest a strategy on an OHLCV CSV file")
     run.add_argument("csv", help="path to OHLCV CSV file")
-    run.add_argument("--strategy", choices=["buy-and-hold", "sma", "zscore", "ema", "rsi", "donchian", "bollinger", "macd", "stochastic"], default="buy-and-hold")
+    run.add_argument("--strategy", choices=["buy-and-hold", "sma", "zscore", "ema", "rsi", "donchian", "bollinger", "macd", "stochastic", "momentum"], default="buy-and-hold")
     run.add_argument("--quantity", type=float, default=1.0, help="position size in units")
     run.add_argument("--fast", type=int, default=10, help="fast SMA window (sma only)")
     run.add_argument("--slow", type=int, default=30, help="slow SMA window (sma only)")
@@ -51,6 +52,8 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--rsi-window", type=int, default=14, help="RSI lookback (rsi only)")
     run.add_argument("--oversold", type=float, default=30.0, help="RSI entry level (rsi only)")
     run.add_argument("--overbought", type=float, default=70.0, help="RSI exit level (rsi only)")
+    run.add_argument("--mom-window", type=int, default=20, help="rate-of-change lookback (momentum only)")
+    run.add_argument("--mom-threshold", type=float, default=0.0, help="dead band around zero ROC (momentum only)")
     run.add_argument("--stoch-window", type=int, default=14, help="%%K lookback (stochastic only)")
     run.add_argument("--stoch-oversold", type=float, default=20.0, help="%%K entry level (stochastic only)")
     run.add_argument("--stoch-overbought", type=float, default=80.0, help="%%K exit level (stochastic only)")
@@ -110,6 +113,8 @@ def _run(args: argparse.Namespace) -> str:
         strategy = Rsi(args.rsi_window, args.oversold, args.overbought, args.quantity)
     elif args.strategy == "stochastic":
         strategy = Stochastic(args.stoch_window, args.stoch_oversold, args.stoch_overbought, args.quantity)
+    elif args.strategy == "momentum":
+        strategy = Momentum(args.mom_window, args.mom_threshold, args.quantity)
     elif args.strategy == "bollinger":
         strategy = Bollinger(args.bb_window, args.bb_std, args.quantity)
     elif args.strategy == "donchian":
