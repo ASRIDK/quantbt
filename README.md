@@ -25,3 +25,4 @@ quantbt run prices.csv --strategy sma --fast 10 --slow 30 --commission-bps 5 --j
 - [x] Bollinger band strategy
 - [x] MACD strategy
 - [x] Stochastic oscillator strategy
+- [x] Rate-of-change momentum strategy

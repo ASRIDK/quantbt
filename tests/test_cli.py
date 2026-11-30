@@ -222,3 +222,11 @@ def test_run_json_stochastic(csv_path, capsys):
 
 def test_bad_stochastic_params_return_error(csv_path, capsys):
     assert main(["run", csv_path, "--strategy", "stochastic", "--stoch-oversold", "90"]) == 1
+
+
+def test_run_json_momentum(csv_path, capsys):
+    assert main(["run", csv_path, "--strategy", "momentum", "--mom-window", "5", "--json"]) == 0
+
+
+def test_bad_momentum_params_return_error(csv_path, capsys):
+    assert main(["run", csv_path, "--strategy", "momentum", "--mom-threshold", "-1"]) == 1

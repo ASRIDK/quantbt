@@ -288,3 +288,35 @@ class Stochastic(Strategy):
             self._long = False
             return SignalEvent(bar.timestamp, bar.symbol, 0.0)
         return None
+
+
+class Momentum(Strategy):
+    """Rate-of-change momentum: long ``quantity`` while the ROC is positive.
+
+    ROC is ``close / close[window bars ago] - 1``. Goes long when it rises
+    above ``threshold`` and flat once it falls below ``-threshold``; in
+    between the position is left unchanged (a dead band against whipsaws).
+    """
+
+    def __init__(self, window: int = 20, threshold: float = 0.0, quantity: float = 1.0) -> None:
+        if window < 1:
+            raise ValueError("window must be at least 1")
+        if threshold < 0:
+            raise ValueError("threshold must be non-negative")
+        self.window, self.threshold, self.quantity = window, threshold, quantity
+        self._long = False
+
+    def on_bar(self, bar: MarketEvent, history: pd.Series) -> SignalEvent | None:
+        if len(history) <= self.window:
+            return None
+        past = history.iloc[-(self.window + 1)]
+        if past == 0:
+            return None
+        roc = history.iloc[-1] / past - 1.0
+        if not self._long and roc > self.threshold:
+            self._long = True
+            return SignalEvent(bar.timestamp, bar.symbol, self.quantity)
+        if self._long and roc < -self.threshold:
+            self._long = False
+            return SignalEvent(bar.timestamp, bar.symbol, 0.0)
+        return None
