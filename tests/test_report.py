@@ -109,3 +109,24 @@ def test_pain_index():
     assert pain_index([-0.1, 0.0]) == pytest.approx((0 + 0.1 + 0.1) / 3)
     r = [0.10, -0.05, 0.02, -0.03, 0.06]
     assert 0 < pain_index(r) <= ulcer_index(r)
+
+
+def test_payoff_ratio():
+    from quantbt.metrics import payoff_ratio
+
+    assert payoff_ratio([0.02, 0.04, -0.01, -0.03]) == pytest.approx(0.03 / 0.02)
+    assert payoff_ratio([0.01, 0.02]) == float("inf")
+    assert payoff_ratio([-0.01, 0.0]) == 0.0
+    assert payoff_ratio([]) == 0.0
+
+
+def test_kelly_fraction():
+    from quantbt.metrics import kelly_fraction
+
+    # W = 0.5, R = 2 -> 0.5 - 0.5 / 2
+    assert kelly_fraction([0.02, -0.01, 0.02, -0.01, 0.0]) == pytest.approx(0.25)
+    # no edge: negative fraction
+    assert kelly_fraction([0.01, -0.02]) < 0
+    assert kelly_fraction([0.01, 0.02]) == 1.0
+    assert kelly_fraction([-0.01, 0.0]) == 0.0
+    assert kelly_fraction([]) == 0.0

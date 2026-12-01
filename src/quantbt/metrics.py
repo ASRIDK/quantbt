@@ -163,6 +163,38 @@ def tail_ratio(returns, percentile: float = 95.0) -> float:
     return float(abs(np.percentile(r, percentile)) / left)
 
 
+def payoff_ratio(returns) -> float:
+    """Average winning return divided by the average losing return (absolute).
+
+    Returns ``inf`` when there are wins but no losses and 0.0 when there are
+    no wins.
+    """
+    r = np.asarray(returns, dtype=float)
+    wins, losses = r[r > 0], r[r < 0]
+    if len(wins) == 0:
+        return 0.0
+    if len(losses) == 0:
+        return float("inf")
+    return float(wins.mean() / -losses.mean())
+
+
+def kelly_fraction(returns) -> float:
+    """Kelly-optimal fraction of capital to risk, ``W - (1 - W) / R``.
+
+    ``W`` is the win rate among non-zero returns and ``R`` the payoff ratio.
+    The result can be negative (no edge); it is not clipped. Returns 0.0
+    when there are no wins or no losses to estimate it from.
+    """
+    r = np.asarray(returns, dtype=float)
+    active = r[r != 0]
+    if len(active) == 0 or not (active > 0).any():
+        return 0.0
+    if not (active < 0).any():
+        return 1.0
+    w = float((active > 0).mean())
+    return w - (1.0 - w) / payoff_ratio(active)
+
+
 def win_rate(returns) -> float:
     """Fraction of periods with a strictly positive return (0.0 for empty input)."""
     r = np.asarray(returns, dtype=float)
