@@ -18,6 +18,8 @@ a benchmark series of the same length.
 | `gain_to_pain_ratio` | sum of returns over the absolute sum of the losses |
 | `pain_index` | mean absolute drawdown |
 | `profit_factor` | gross gains over gross losses |
+| `payoff_ratio` | average win over average loss |
+| `kelly_fraction` | Kelly-optimal bet size from win rate and payoff ratio (unclipped) |
 | `skewness`, `excess_kurtosis` | shape of the return distribution (0 for a normal) |
 | `tail_ratio` | 95th percentile gain over 5th percentile loss |
 | `omega_ratio` | gains over shortfalls relative to a threshold (default 0) |
