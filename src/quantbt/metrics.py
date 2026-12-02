@@ -281,6 +281,32 @@ def martin_ratio(returns, periods_per_year: int = 252) -> float:
     return annualized_return(returns, periods_per_year) / ui
 
 
+def burke_ratio(returns, periods_per_year: int = 252) -> float:
+    """Annualised return divided by the root of the summed squared drawdowns.
+
+    Each drawdown episode (from a peak until the equity curve regains it)
+    contributes its deepest point. Returns 0.0 when there is no drawdown.
+    """
+    r = np.asarray(returns, dtype=float)
+    if len(r) == 0:
+        return 0.0
+    equity = np.concatenate([[1.0], np.cumprod(1.0 + r)])
+    drawdown = equity / np.maximum.accumulate(equity) - 1.0
+    episodes = []
+    trough = 0.0
+    for d in drawdown:
+        if d < 0.0:
+            trough = min(trough, d)
+        elif trough < 0.0:
+            episodes.append(trough)
+            trough = 0.0
+    if trough < 0.0:
+        episodes.append(trough)
+    if not episodes:
+        return 0.0
+    return annualized_return(r, periods_per_year) / float(np.sqrt(np.sum(np.square(episodes))))
+
+
 def _paired(returns, benchmark) -> tuple[np.ndarray, np.ndarray]:
     r = np.asarray(returns, dtype=float)
     b = np.asarray(benchmark, dtype=float)
