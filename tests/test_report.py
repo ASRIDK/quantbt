@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 
 from quantbt.metrics import (
@@ -130,3 +131,29 @@ def test_kelly_fraction():
     assert kelly_fraction([0.01, 0.02]) == 1.0
     assert kelly_fraction([-0.01, 0.0]) == 0.0
     assert kelly_fraction([]) == 0.0
+
+
+def test_burke_ratio():
+    from quantbt.metrics import annualized_return, burke_ratio
+
+    # two drawdown episodes: -10% then -20%, separated by a full recovery
+    r = [-0.10, 0.1112, 0.05, -0.20, 0.30]
+    eq = np.cumprod(1.0 + np.array(r))
+    assert eq.min() < 1.0
+    ann = annualized_return(r)
+    dd1 = 0.9 / 1.0 - 1.0
+    peak = max(1.0, eq[2])
+    dd2 = eq[3] / peak - 1.0
+    expected = ann / np.sqrt(dd1**2 + dd2**2)
+    assert burke_ratio(r) == pytest.approx(expected, rel=1e-3)
+    assert burke_ratio([0.01, 0.02]) == 0.0  # no drawdown
+    assert burke_ratio([]) == 0.0
+
+
+def test_burke_ratio_counts_unrecovered_drawdown():
+    from quantbt.metrics import annualized_return, burke_ratio
+
+    r = [0.10, -0.05, -0.05]
+    eq = np.cumprod(1.0 + np.array(r))
+    dd = eq[-1] / 1.10 - 1.0
+    assert burke_ratio(r) == pytest.approx(annualized_return(r) / abs(dd))

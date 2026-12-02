@@ -15,6 +15,7 @@ a benchmark series of the same length.
 | `calmar_ratio` | annualised return over absolute max drawdown |
 | `recovery_factor` | total compounded return over absolute max drawdown |
 | `martin_ratio` | annualised return over the ulcer index |
+| `burke_ratio` | annualised return over the root of summed squared drawdown-episode troughs |
 | `gain_to_pain_ratio` | sum of returns over the absolute sum of the losses |
 | `pain_index` | mean absolute drawdown |
 | `profit_factor` | gross gains over gross losses |
