@@ -157,3 +157,12 @@ def test_burke_ratio_counts_unrecovered_drawdown():
     eq = np.cumprod(1.0 + np.array(r))
     dd = eq[-1] / 1.10 - 1.0
     assert burke_ratio(r) == pytest.approx(annualized_return(r) / abs(dd))
+
+
+def test_pain_ratio():
+    from quantbt.metrics import annualized_return, pain_index, pain_ratio
+
+    r = [0.10, -0.05, -0.05, 0.02]
+    assert pain_ratio(r) == pytest.approx(annualized_return(r) / pain_index(r))
+    assert pain_ratio([0.01, 0.02]) == 0.0  # no drawdown
+    assert pain_ratio([]) == 0.0
