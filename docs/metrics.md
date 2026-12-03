@@ -18,6 +18,7 @@ a benchmark series of the same length.
 | `burke_ratio` | annualised return over the root of summed squared drawdown-episode troughs |
 | `gain_to_pain_ratio` | sum of returns over the absolute sum of the losses |
 | `pain_index` | mean absolute drawdown |
+| `pain_ratio` | annualised return over the pain index |
 | `profit_factor` | gross gains over gross losses |
 | `payoff_ratio` | average win over average loss |
 | `kelly_fraction` | Kelly-optimal bet size from win rate and payoff ratio (unclipped) |

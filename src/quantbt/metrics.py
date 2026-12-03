@@ -281,6 +281,14 @@ def martin_ratio(returns, periods_per_year: int = 252) -> float:
     return annualized_return(returns, periods_per_year) / ui
 
 
+def pain_ratio(returns, periods_per_year: int = 252) -> float:
+    """Annualised return divided by the pain index (0.0 if there is no drawdown)."""
+    pi = pain_index(returns)
+    if pi < 1e-12:
+        return 0.0
+    return annualized_return(returns, periods_per_year) / pi
+
+
 def burke_ratio(returns, periods_per_year: int = 252) -> float:
     """Annualised return divided by the root of the summed squared drawdowns.
 
