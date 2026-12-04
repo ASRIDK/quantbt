@@ -220,3 +220,24 @@ def test_capture_edge_cases():
     assert down_capture([-0.01, -0.02], [0.01, 0.02]) == 0.0  # benchmark never fell
     with pytest.raises(ValueError):
         up_capture([0.01], [0.01, 0.02])
+
+
+def test_rolling_max_drawdown_matches_windowed_max_drawdown():
+    from quantbt.metrics import max_drawdown, rolling_max_drawdown
+
+    r = np.array([0.02, -0.05, 0.01, -0.03, 0.04, 0.0, -0.02])
+    out = rolling_max_drawdown(r, 4)
+    assert np.isnan(out[:3]).all()
+    for i in range(3, len(r)):
+        assert out[i] == pytest.approx(max_drawdown(r[i - 3 : i + 1]))
+    assert (out[3:] <= 0).all()
+
+
+def test_rolling_max_drawdown_edge_cases():
+    from quantbt.metrics import rolling_max_drawdown
+
+    assert len(rolling_max_drawdown([], 3)) == 0
+    assert np.isnan(rolling_max_drawdown([0.01, 0.02], 5)).all()
+    assert rolling_max_drawdown([0.01] * 6, 3)[-1] == 0.0  # only gains
+    with pytest.raises(ValueError):
+        rolling_max_drawdown([0.01, 0.02], 1)
