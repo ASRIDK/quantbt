@@ -424,3 +424,17 @@ def rolling_sharpe(
     for i in range(window - 1, len(r)):
         out[i] = sharpe_ratio(r[i - window + 1 : i + 1], periods_per_year, risk_free)
     return out
+
+
+def rolling_max_drawdown(returns, window: int) -> np.ndarray:
+    """Worst peak-to-trough drawdown inside a trailing ``window`` of returns.
+
+    Each window is measured on its own, starting from an equity of 1.0, so the
+    result is the same as :func:`max_drawdown` applied to that slice (NaN until
+    the window is full). Values are <= 0.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = max_drawdown(r[i - window + 1 : i + 1])
+    return out
