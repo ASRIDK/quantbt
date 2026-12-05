@@ -38,3 +38,6 @@ the close within the last `window` closes' range) drops below `oversold` and goe
 rises above `overbought`.
 `Momentum(window, threshold, quantity)` buys when the `window`-bar rate of change rises above
 `threshold` and goes flat once it falls below `-threshold`.
+`TrailingStop(inner, stop_pct)` wraps a long-only strategy: it closes the position once the close
+falls `stop_pct` below the highest close since entry, and ignores new entries until the wrapped
+strategy has signalled flat itself.

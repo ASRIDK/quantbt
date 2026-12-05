@@ -17,6 +17,7 @@ quantbt run prices.csv --strategy sma --fast 10 --slow 30 --commission-bps 5 --j
 | `--stoch-window`, `--stoch-oversold`, `--stoch-overbought` | `14`, `20`, `80` | %K window and thresholds (stochastic only) |
 | `--entry-window`, `--exit-window` | `20`, `10` | breakout and exit lookbacks (donchian only) |
 | `--bb-window`, `--bb-std` | `20`, `2.0` | Bollinger window and band width in standard deviations (bollinger only) |
+| `--trailing-stop` | none | fraction below the post-entry peak close at which the position is closed, e.g. `0.1` (any strategy) |
 | `--equity-csv` | none | write the equity curve (`date,equity`) to this CSV path |
 | `--benchmark` | none | benchmark OHLCV CSV; adds `beta`, `alpha`, `information_ratio`, `up_capture`, `down_capture` |
 | `--start`, `--end` | none | restrict the backtest to this inclusive date range (`YYYY-MM-DD`) |

@@ -14,6 +14,7 @@ from quantbt.strategy import (
     Rsi,
     SmaCrossover,
     Stochastic,
+    TrailingStop,
 )
 
 
@@ -214,3 +215,32 @@ def test_momentum_params_validate_and_short_history_is_ignored():
     bt = Backtest(frame([10, 11], [10, 11]), Momentum(window=5))
     bt.run()
     assert bt.fills == []
+
+
+def test_trailing_stop_exits_after_drawdown_from_peak():
+    closes = [10, 11, 12, 13, 12.5, 11, 10, 10, 10]
+    bt = Backtest(frame(closes, closes), TrailingStop(BuyAndHold(quantity=1), 0.1))
+    bt.run()
+    assert [f.quantity for f in bt.fills] == [1.0, -1.0]
+
+
+def test_trailing_stop_does_not_reenter_until_inner_signals_flat():
+    closes = [10, 11, 12, 10, 10, 10, 10]
+    bt = Backtest(frame(closes, closes), TrailingStop(BuyAndHold(quantity=1), 0.1))
+    bt.run()
+    assert len(bt.fills) == 2
+
+
+def test_trailing_stop_passes_through_when_not_triggered():
+    closes = list(range(10, 30))
+    plain = Backtest(frame(closes, closes), BuyAndHold(quantity=1))
+    wrapped = Backtest(frame(closes, closes), TrailingStop(BuyAndHold(quantity=1), 0.2))
+    plain.run()
+    wrapped.run()
+    assert [f.quantity for f in wrapped.fills] == [f.quantity for f in plain.fills]
+
+
+def test_trailing_stop_validates_pct():
+    for bad in (0, 1, -0.1, 1.5):
+        with pytest.raises(ValueError):
+            TrailingStop(BuyAndHold(), bad)

@@ -26,6 +26,7 @@ from .strategy import (
     Rsi,
     SmaCrossover,
     Stochastic,
+    TrailingStop,
 )
 
 
@@ -54,6 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--overbought", type=float, default=70.0, help="RSI exit level (rsi only)")
     run.add_argument("--mom-window", type=int, default=20, help="rate-of-change lookback (momentum only)")
     run.add_argument("--mom-threshold", type=float, default=0.0, help="dead band around zero ROC (momentum only)")
+    run.add_argument("--trailing-stop", type=float, default=None, help="close the position when price falls this fraction below its peak since entry, e.g. 0.1")
     run.add_argument("--stoch-window", type=int, default=14, help="%%K lookback (stochastic only)")
     run.add_argument("--stoch-oversold", type=float, default=20.0, help="%%K entry level (stochastic only)")
     run.add_argument("--stoch-overbought", type=float, default=80.0, help="%%K exit level (stochastic only)")
@@ -121,6 +123,8 @@ def _run(args: argparse.Namespace) -> str:
         strategy = Donchian(args.entry_window, args.exit_window, args.quantity)
     else:
         strategy = BuyAndHold(args.quantity)
+    if args.trailing_stop is not None:
+        strategy = TrailingStop(strategy, args.trailing_stop)
     execution = SimulatedExecution(args.commission_bps, args.slippage_bps, args.commission_per_order)
     bt = Backtest(data, strategy, portfolio=Portfolio(args.cash), execution=execution)
     pf = bt.run()

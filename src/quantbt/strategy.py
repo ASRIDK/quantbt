@@ -320,3 +320,42 @@ class Momentum(Strategy):
             self._long = False
             return SignalEvent(bar.timestamp, bar.symbol, 0.0)
         return None
+
+
+class TrailingStop(Strategy):
+    """Wrap a long-only strategy with a trailing stop-loss.
+
+    While the wrapped strategy is long, the highest close since entry is
+    tracked. If the close falls ``stop_pct`` (a fraction, e.g. ``0.1`` for
+    10%) or more below that peak, the position is closed. After a stop-out,
+    new entries from the wrapped strategy are ignored until it has signalled
+    flat itself, so one stop does not immediately re-enter on the next bar.
+    """
+
+    def __init__(self, inner: Strategy, stop_pct: float) -> None:
+        if not 0 < stop_pct < 1:
+            raise ValueError("stop_pct must be between 0 and 1 (exclusive)")
+        self.inner, self.stop_pct = inner, stop_pct
+        self._target = 0.0
+        self._peak = 0.0
+        self._stopped = False
+
+    def on_bar(self, bar: MarketEvent, history: pd.Series) -> SignalEvent | None:
+        signal = self.inner.on_bar(bar, history)
+        if signal is not None:
+            if signal.target_quantity <= 0:
+                was_stopped, self._stopped = self._stopped, False
+                if was_stopped or self._target == 0:
+                    return None
+                self._target = 0.0
+                return signal
+            if self._stopped:
+                return None
+            self._target, self._peak = signal.target_quantity, bar.close
+            return signal
+        if self._target > 0:
+            self._peak = max(self._peak, bar.close)
+            if bar.close <= self._peak * (1.0 - self.stop_pct):
+                self._target, self._stopped = 0.0, True
+                return SignalEvent(bar.timestamp, bar.symbol, 0.0)
+        return None
