@@ -230,3 +230,11 @@ def test_run_json_momentum(csv_path, capsys):
 
 def test_bad_momentum_params_return_error(csv_path, capsys):
     assert main(["run", csv_path, "--strategy", "momentum", "--mom-threshold", "-1"]) == 1
+
+
+def test_run_json_with_trailing_stop(csv_path, capsys):
+    assert main(["run", csv_path, "--trailing-stop", "0.05", "--json"]) == 0
+
+
+def test_bad_trailing_stop_returns_error(csv_path, capsys):
+    assert main(["run", csv_path, "--trailing-stop", "2"]) == 1
