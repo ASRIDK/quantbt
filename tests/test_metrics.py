@@ -241,3 +241,24 @@ def test_rolling_max_drawdown_edge_cases():
     assert rolling_max_drawdown([0.01] * 6, 3)[-1] == 0.0  # only gains
     with pytest.raises(ValueError):
         rolling_max_drawdown([0.01, 0.02], 1)
+
+
+def test_rolling_sortino_matches_windowed_sortino():
+    from quantbt.metrics import rolling_sortino, sortino_ratio
+
+    r = np.array([0.02, -0.05, 0.01, -0.03, 0.04, 0.0, -0.02])
+    out = rolling_sortino(r, 4, risk_free=0.01, target=-0.001)
+    assert np.isnan(out[:3]).all()
+    for i in range(3, len(r)):
+        expected = sortino_ratio(r[i - 3 : i + 1], 252, 0.01, -0.001)
+        assert out[i] == pytest.approx(expected)
+
+
+def test_rolling_sortino_edge_cases():
+    from quantbt.metrics import rolling_sortino
+
+    assert len(rolling_sortino([], 3)) == 0
+    assert np.isnan(rolling_sortino([0.01, 0.02], 5)).all()
+    assert rolling_sortino([0.01] * 6, 3)[-1] == 0.0  # no downside
+    with pytest.raises(ValueError):
+        rolling_sortino([0.01, 0.02], 1)

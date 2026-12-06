@@ -438,3 +438,23 @@ def rolling_max_drawdown(returns, window: int) -> np.ndarray:
     for i in range(window - 1, len(r)):
         out[i] = max_drawdown(r[i - window + 1 : i + 1])
     return out
+
+
+def rolling_sortino(
+    returns,
+    window: int,
+    periods_per_year: int = 252,
+    risk_free: float = 0.0,
+    target: float = 0.0,
+) -> np.ndarray:
+    """Sortino ratio over a trailing ``window`` (NaN until the window is full).
+
+    Windows with no downside yield 0.0, matching :func:`sortino_ratio`.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = sortino_ratio(
+            r[i - window + 1 : i + 1], periods_per_year, risk_free, target
+        )
+    return out
