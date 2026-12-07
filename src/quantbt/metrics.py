@@ -458,3 +458,17 @@ def rolling_sortino(
             r[i - window + 1 : i + 1], periods_per_year, risk_free, target
         )
     return out
+
+
+def rolling_beta(returns, benchmark, window: int) -> np.ndarray:
+    """Beta versus ``benchmark`` over a trailing ``window`` (NaN until full).
+
+    Each window is evaluated with :func:`beta`, so constant-benchmark windows
+    yield 0.0.
+    """
+    r, b = _paired(returns, benchmark)
+    _check_window(r, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = beta(r[i - window + 1 : i + 1], b[i - window + 1 : i + 1])
+    return out

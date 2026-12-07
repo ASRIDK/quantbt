@@ -262,3 +262,28 @@ def test_rolling_sortino_edge_cases():
     assert rolling_sortino([0.01] * 6, 3)[-1] == 0.0  # no downside
     with pytest.raises(ValueError):
         rolling_sortino([0.01, 0.02], 1)
+
+
+def test_rolling_beta_matches_windowed_beta():
+    from quantbt.metrics import beta, rolling_beta
+
+    rng = np.random.default_rng(7)
+    b = rng.normal(0, 0.01, 30)
+    r = 1.5 * b + rng.normal(0, 0.002, 30)
+    out = rolling_beta(r, b, 10)
+    assert np.isnan(out[:9]).all()
+    for i in range(9, 30):
+        assert out[i] == pytest.approx(beta(r[i - 9 : i + 1], b[i - 9 : i + 1]))
+    assert out[-1] == pytest.approx(1.5, abs=0.3)
+
+
+def test_rolling_beta_edge_cases():
+    from quantbt.metrics import rolling_beta
+
+    assert len(rolling_beta([], [], 3)) == 0
+    assert np.isnan(rolling_beta([0.01, 0.02], [0.01, 0.02], 5)).all()
+    assert rolling_beta([0.01, 0.02, 0.03], [0.01] * 3, 3)[-1] == 0.0  # flat benchmark
+    with pytest.raises(ValueError):
+        rolling_beta([0.01, 0.02], [0.01, 0.02], 1)
+    with pytest.raises(ValueError):
+        rolling_beta([0.01, 0.02, 0.03], [0.01, 0.02], 2)
