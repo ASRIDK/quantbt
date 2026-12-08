@@ -472,3 +472,27 @@ def rolling_beta(returns, benchmark, window: int) -> np.ndarray:
     for i in range(window - 1, len(r)):
         out[i] = beta(r[i - window + 1 : i + 1], b[i - window + 1 : i + 1])
     return out
+
+
+def rolling_alpha(
+    returns,
+    benchmark,
+    window: int,
+    periods_per_year: int = 252,
+    risk_free: float = 0.0,
+) -> np.ndarray:
+    """Annualised Jensen's alpha over a trailing ``window`` (NaN until full).
+
+    Each window is evaluated with :func:`alpha`.
+    """
+    r, b = _paired(returns, benchmark)
+    _check_window(r, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = alpha(
+            r[i - window + 1 : i + 1],
+            b[i - window + 1 : i + 1],
+            periods_per_year,
+            risk_free,
+        )
+    return out

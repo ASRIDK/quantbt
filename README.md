@@ -27,3 +27,4 @@ quantbt run prices.csv --strategy sma --fast 10 --slow 30 --commission-bps 5 --j
 - [x] Stochastic oscillator strategy
 - [x] Rate-of-change momentum strategy
 - [x] Trailing stop-loss wrapper (`--trailing-stop`)
+- [x] Rolling alpha metric (`rolling_alpha`)

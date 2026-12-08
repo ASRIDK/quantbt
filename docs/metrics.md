@@ -30,6 +30,7 @@ a benchmark series of the same length.
 | `rolling_sharpe`, `rolling_volatility` | trailing-window Sharpe / annualised volatility arrays (NaN until the window fills) |
 | `rolling_sortino` | Sortino ratio over each trailing window (NaN until the window fills) |
 | `rolling_beta` | beta versus a benchmark over each trailing window (NaN until the window fills) |
+| `rolling_alpha` | annualised Jensen's alpha versus a benchmark over each trailing window (NaN until the window fills) |
 | `rolling_max_drawdown` | worst drawdown inside each trailing window (NaN until the window fills) |
 | `up_capture`, `down_capture` | strategy-to-benchmark geometric mean return ratio in periods the benchmark rose / fell |
 | `information_ratio` | annualised active return over tracking error versus a benchmark |
