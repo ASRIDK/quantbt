@@ -287,3 +287,24 @@ def test_rolling_beta_edge_cases():
         rolling_beta([0.01, 0.02], [0.01, 0.02], 1)
     with pytest.raises(ValueError):
         rolling_beta([0.01, 0.02, 0.03], [0.01, 0.02], 2)
+
+
+def test_rolling_alpha_matches_windowed_alpha():
+    from quantbt.metrics import alpha, rolling_alpha
+
+    r = [0.01, -0.02, 0.015, 0.003, -0.004, 0.02]
+    b = [0.008, -0.01, 0.01, 0.002, -0.006, 0.012]
+    out = rolling_alpha(r, b, 3)
+    assert np.isnan(out[:2]).all()
+    for i in range(2, len(r)):
+        assert out[i] == pytest.approx(alpha(r[i - 2 : i + 1], b[i - 2 : i + 1]))
+
+
+def test_rolling_alpha_validation():
+    from quantbt.metrics import rolling_alpha
+
+    with pytest.raises(ValueError):
+        rolling_alpha([0.01, 0.02], [0.01], 2)
+    with pytest.raises(ValueError):
+        rolling_alpha([0.01, 0.02], [0.01, 0.02], 1)
+    assert np.isnan(rolling_alpha([0.01, 0.02], [0.01, 0.02], 5)).all()
