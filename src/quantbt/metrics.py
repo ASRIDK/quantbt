@@ -496,3 +496,26 @@ def rolling_alpha(
             risk_free,
         )
     return out
+
+
+def rolling_information_ratio(
+    returns,
+    benchmark,
+    window: int,
+    periods_per_year: int = 252,
+) -> np.ndarray:
+    """Annualised information ratio over a trailing ``window`` (NaN until full).
+
+    Each window is evaluated with :func:`information_ratio`, so windows with
+    (near) zero tracking error yield 0.0.
+    """
+    r, b = _paired(returns, benchmark)
+    _check_window(r, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = information_ratio(
+            r[i - window + 1 : i + 1],
+            b[i - window + 1 : i + 1],
+            periods_per_year,
+        )
+    return out
