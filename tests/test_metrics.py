@@ -308,3 +308,26 @@ def test_rolling_alpha_validation():
     with pytest.raises(ValueError):
         rolling_alpha([0.01, 0.02], [0.01, 0.02], 1)
     assert np.isnan(rolling_alpha([0.01, 0.02], [0.01, 0.02], 5)).all()
+
+
+def test_rolling_information_ratio_matches_windowed_value():
+    from quantbt.metrics import information_ratio, rolling_information_ratio
+
+    r = [0.01, -0.02, 0.015, 0.003, -0.004, 0.02]
+    b = [0.008, -0.01, 0.01, 0.002, -0.006, 0.012]
+    out = rolling_information_ratio(r, b, 3)
+    assert np.isnan(out[:2]).all()
+    for i in range(2, len(r)):
+        assert out[i] == pytest.approx(information_ratio(r[i - 2 : i + 1], b[i - 2 : i + 1]))
+
+
+def test_rolling_information_ratio_validation_and_zero_tracking_error():
+    from quantbt.metrics import rolling_information_ratio
+
+    with pytest.raises(ValueError):
+        rolling_information_ratio([0.01, 0.02], [0.01], 2)
+    with pytest.raises(ValueError):
+        rolling_information_ratio([0.01, 0.02], [0.01, 0.02], 1)
+    assert np.isnan(rolling_information_ratio([0.01, 0.02], [0.01, 0.02], 5)).all()
+    same = [0.01, -0.02, 0.03, 0.0]
+    assert list(rolling_information_ratio(same, same, 2)[1:]) == [0.0, 0.0, 0.0]
