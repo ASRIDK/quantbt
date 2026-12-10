@@ -519,3 +519,28 @@ def rolling_information_ratio(
             periods_per_year,
         )
     return out
+
+
+def _rolling_capture(returns, benchmark, window: int, capture_fn) -> np.ndarray:
+    r, b = _paired(returns, benchmark)
+    _check_window(r, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = capture_fn(r[i - window + 1 : i + 1], b[i - window + 1 : i + 1])
+    return out
+
+
+def rolling_up_capture(returns, benchmark, window: int) -> np.ndarray:
+    """:func:`up_capture` over a trailing ``window`` (NaN until full).
+
+    Windows in which the benchmark never rose yield 0.0.
+    """
+    return _rolling_capture(returns, benchmark, window, up_capture)
+
+
+def rolling_down_capture(returns, benchmark, window: int) -> np.ndarray:
+    """:func:`down_capture` over a trailing ``window`` (NaN until full).
+
+    Windows in which the benchmark never fell yield 0.0.
+    """
+    return _rolling_capture(returns, benchmark, window, down_capture)
