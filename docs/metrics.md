@@ -34,6 +34,7 @@ a benchmark series of the same length.
 | `rolling_information_ratio` | annualised information ratio versus a benchmark over each trailing window (NaN until the window fills) |
 | `rolling_max_drawdown` | worst drawdown inside each trailing window (NaN until the window fills) |
 | `up_capture`, `down_capture` | strategy-to-benchmark geometric mean return ratio in periods the benchmark rose / fell |
+| `rolling_up_capture`, `rolling_down_capture` | up / down capture over each trailing window (NaN until the window fills) |
 | `information_ratio` | annualised active return over tracking error versus a benchmark |
 
 `quantbt.report.summarize(returns)` bundles the headline statistics into a

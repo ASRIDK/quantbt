@@ -331,3 +331,33 @@ def test_rolling_information_ratio_validation_and_zero_tracking_error():
     assert np.isnan(rolling_information_ratio([0.01, 0.02], [0.01, 0.02], 5)).all()
     same = [0.01, -0.02, 0.03, 0.0]
     assert list(rolling_information_ratio(same, same, 2)[1:]) == [0.0, 0.0, 0.0]
+
+
+def test_rolling_capture_matches_windowed_value():
+    from quantbt.metrics import (
+        down_capture,
+        rolling_down_capture,
+        rolling_up_capture,
+        up_capture,
+    )
+
+    r = [0.01, -0.02, 0.015, 0.003, -0.004, 0.02]
+    b = [0.008, -0.01, 0.01, 0.002, -0.006, 0.012]
+    up = rolling_up_capture(r, b, 3)
+    down = rolling_down_capture(r, b, 3)
+    assert np.isnan(up[:2]).all() and np.isnan(down[:2]).all()
+    for i in range(2, len(r)):
+        assert up[i] == pytest.approx(up_capture(r[i - 2 : i + 1], b[i - 2 : i + 1]))
+        assert down[i] == pytest.approx(down_capture(r[i - 2 : i + 1], b[i - 2 : i + 1]))
+
+
+def test_rolling_capture_validation_and_one_sided_windows():
+    from quantbt.metrics import rolling_down_capture, rolling_up_capture
+
+    with pytest.raises(ValueError):
+        rolling_up_capture([0.01, 0.02], [0.01], 2)
+    with pytest.raises(ValueError):
+        rolling_down_capture([0.01, 0.02], [0.01, 0.02], 1)
+    assert np.isnan(rolling_up_capture([0.01, 0.02], [0.01, 0.02], 5)).all()
+    # Benchmark never falls -> down capture is 0.0 in every full window.
+    assert list(rolling_down_capture([0.01, -0.01, 0.02], [0.01, 0.02, 0.03], 2)[1:]) == [0.0, 0.0]
