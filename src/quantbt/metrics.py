@@ -460,6 +460,18 @@ def rolling_sortino(
     return out
 
 
+def rolling_calmar(returns, window: int, periods_per_year: int = 252) -> np.ndarray:
+    """Calmar ratio over a trailing ``window`` (NaN until the window is full).
+
+    Windows with no drawdown yield 0.0, matching :func:`calmar_ratio`.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = calmar_ratio(r[i - window + 1 : i + 1], periods_per_year)
+    return out
+
+
 def rolling_beta(returns, benchmark, window: int) -> np.ndarray:
     """Beta versus ``benchmark`` over a trailing ``window`` (NaN until full).
 
