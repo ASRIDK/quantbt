@@ -361,3 +361,23 @@ def test_rolling_capture_validation_and_one_sided_windows():
     assert np.isnan(rolling_up_capture([0.01, 0.02], [0.01, 0.02], 5)).all()
     # Benchmark never falls -> down capture is 0.0 in every full window.
     assert list(rolling_down_capture([0.01, -0.01, 0.02], [0.01, 0.02, 0.03], 2)[1:]) == [0.0, 0.0]
+
+
+def test_rolling_calmar_matches_windowed_calmar():
+    from quantbt.metrics import calmar_ratio, rolling_calmar
+
+    r = np.array([0.02, -0.05, 0.01, -0.03, 0.04, 0.0, -0.02])
+    out = rolling_calmar(r, 4, periods_per_year=52)
+    assert np.isnan(out[:3]).all()
+    for i in range(3, len(r)):
+        assert out[i] == pytest.approx(calmar_ratio(r[i - 3 : i + 1], 52))
+
+
+def test_rolling_calmar_edge_cases():
+    from quantbt.metrics import rolling_calmar
+
+    assert len(rolling_calmar([], 3)) == 0
+    assert np.isnan(rolling_calmar([0.01, 0.02], 5)).all()
+    assert rolling_calmar([0.01] * 6, 3)[-1] == 0.0  # no drawdown
+    with pytest.raises(ValueError):
+        rolling_calmar([0.01, 0.02], 1)
