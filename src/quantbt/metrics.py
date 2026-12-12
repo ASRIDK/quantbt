@@ -472,6 +472,23 @@ def rolling_calmar(returns, window: int, periods_per_year: int = 252) -> np.ndar
     return out
 
 
+def rolling_value_at_risk(
+    returns, window: int, confidence: float = 0.95
+) -> np.ndarray:
+    """Historical VaR over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`value_at_risk`, so losses are reported
+    as positive fractions.
+    """
+    if not 0.0 < confidence < 1.0:
+        raise ValueError("confidence must be in (0, 1)")
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = value_at_risk(r[i - window + 1 : i + 1], confidence)
+    return out
+
+
 def rolling_beta(returns, benchmark, window: int) -> np.ndarray:
     """Beta versus ``benchmark`` over a trailing ``window`` (NaN until full).
 

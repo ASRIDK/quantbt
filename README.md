@@ -31,3 +31,4 @@ quantbt run prices.csv --strategy sma --fast 10 --slow 30 --commission-bps 5 --j
 - [x] Rolling information ratio metric (`rolling_information_ratio`)
 - [x] Rolling up/down capture metrics (`rolling_up_capture`, `rolling_down_capture`)
 - [x] Rolling Calmar ratio metric (`rolling_calmar`)
+- [x] Rolling value at risk metric (`rolling_value_at_risk`)
