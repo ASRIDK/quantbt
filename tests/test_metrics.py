@@ -381,3 +381,25 @@ def test_rolling_calmar_edge_cases():
     assert rolling_calmar([0.01] * 6, 3)[-1] == 0.0  # no drawdown
     with pytest.raises(ValueError):
         rolling_calmar([0.01, 0.02], 1)
+
+
+def test_rolling_value_at_risk_matches_windowed_var():
+    from quantbt.metrics import rolling_value_at_risk, value_at_risk
+
+    r = np.array([0.01, -0.03, 0.02, -0.01, 0.015, -0.02, 0.005, -0.04])
+    out = rolling_value_at_risk(r, 4, confidence=0.9)
+    assert np.isnan(out[:3]).all()
+    for i in range(3, len(r)):
+        assert out[i] == pytest.approx(value_at_risk(r[i - 3 : i + 1], 0.9))
+
+
+def test_rolling_value_at_risk_edge_cases():
+    from quantbt.metrics import rolling_value_at_risk
+
+    assert len(rolling_value_at_risk([], 3)) == 0
+    assert np.isnan(rolling_value_at_risk([0.01, 0.02], 5)).all()
+    assert rolling_value_at_risk([0.01] * 6, 3)[-1] == 0.0  # quantile is a gain
+    with pytest.raises(ValueError):
+        rolling_value_at_risk([0.01, 0.02], 1)
+    with pytest.raises(ValueError):
+        rolling_value_at_risk([0.01, 0.02, 0.03], 2, confidence=1.0)
