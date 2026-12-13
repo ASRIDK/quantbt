@@ -403,3 +403,25 @@ def test_rolling_value_at_risk_edge_cases():
         rolling_value_at_risk([0.01, 0.02], 1)
     with pytest.raises(ValueError):
         rolling_value_at_risk([0.01, 0.02, 0.03], 2, confidence=1.0)
+
+
+def test_rolling_cvar_matches_windowed_cvar():
+    from quantbt.metrics import cvar, rolling_cvar
+
+    r = np.array([0.01, -0.03, 0.02, -0.01, 0.015, -0.02, 0.005, -0.04])
+    out = rolling_cvar(r, 4, confidence=0.9)
+    assert np.isnan(out[:3]).all()
+    for i in range(3, len(r)):
+        assert out[i] == pytest.approx(cvar(r[i - 3 : i + 1], 0.9))
+
+
+def test_rolling_cvar_edge_cases():
+    from quantbt.metrics import rolling_cvar
+
+    assert len(rolling_cvar([], 3)) == 0
+    assert np.isnan(rolling_cvar([0.01, 0.02], 5)).all()
+    assert rolling_cvar([0.01] * 6, 3)[-1] == 0.0  # tail is a gain
+    with pytest.raises(ValueError):
+        rolling_cvar([0.01, 0.02], 1)
+    with pytest.raises(ValueError):
+        rolling_cvar([0.01, 0.02, 0.03], 2, confidence=0.0)

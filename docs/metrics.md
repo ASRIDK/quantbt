@@ -31,6 +31,7 @@ a benchmark series of the same length.
 | `rolling_sortino` | Sortino ratio over each trailing window (NaN until the window fills) |
 | `rolling_calmar` | Calmar ratio over each trailing window (NaN until the window fills) |
 | `rolling_value_at_risk` | historical VaR over each trailing window (NaN until the window fills) |
+| `rolling_cvar` | historical CVaR (expected shortfall) over each trailing window (NaN until the window fills) |
 | `rolling_beta` | beta versus a benchmark over each trailing window (NaN until the window fills) |
 | `rolling_alpha` | annualised Jensen's alpha versus a benchmark over each trailing window (NaN until the window fills) |
 | `rolling_information_ratio` | annualised information ratio versus a benchmark over each trailing window (NaN until the window fills) |
