@@ -425,3 +425,24 @@ def test_rolling_cvar_edge_cases():
         rolling_cvar([0.01, 0.02], 1)
     with pytest.raises(ValueError):
         rolling_cvar([0.01, 0.02, 0.03], 2, confidence=0.0)
+
+
+def test_rolling_win_rate_matches_windowed_win_rate():
+    from quantbt.metrics import rolling_win_rate, win_rate
+
+    r = np.array([0.01, -0.02, 0.03, 0.0, 0.02, -0.01, 0.04])
+    out = rolling_win_rate(r, 3)
+    assert np.isnan(out[:2]).all()
+    for i in range(2, len(r)):
+        assert out[i] == pytest.approx(win_rate(r[i - 2 : i + 1]))
+
+
+def test_rolling_win_rate_edge_cases():
+    from quantbt.metrics import rolling_win_rate
+
+    assert len(rolling_win_rate([], 3)) == 0
+    assert np.isnan(rolling_win_rate([0.01, 0.02], 5)).all()
+    assert rolling_win_rate([0.01] * 4, 2)[-1] == 1.0
+    assert rolling_win_rate([-0.01] * 4, 2)[-1] == 0.0
+    with pytest.raises(ValueError):
+        rolling_win_rate([0.01, 0.02], 1)
