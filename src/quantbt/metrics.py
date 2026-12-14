@@ -588,3 +588,15 @@ def rolling_down_capture(returns, benchmark, window: int) -> np.ndarray:
     Windows in which the benchmark never fell yield 0.0.
     """
     return _rolling_capture(returns, benchmark, window, down_capture)
+
+
+def rolling_win_rate(returns, window: int) -> np.ndarray:
+    """Fraction of strictly positive returns over a trailing ``window``.
+
+    The result is NaN until the window is full.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = win_rate(r[i - window + 1 : i + 1])
+    return out
