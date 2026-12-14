@@ -34,3 +34,4 @@ quantbt run prices.csv --strategy sma --fast 10 --slow 30 --commission-bps 5 --j
 - [x] Rolling value at risk metric (`rolling_value_at_risk`)
 - [x] Rolling CVaR metric (`rolling_cvar`)
 - [x] Rolling omega ratio metric (`rolling_omega_ratio`)
+- [x] Rolling win rate metric (`rolling_win_rate`)
