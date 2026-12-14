@@ -588,3 +588,15 @@ def rolling_down_capture(returns, benchmark, window: int) -> np.ndarray:
     Windows in which the benchmark never fell yield 0.0.
     """
     return _rolling_capture(returns, benchmark, window, down_capture)
+
+
+def rolling_omega_ratio(returns, window: int, threshold: float = 0.0) -> np.ndarray:
+    """Omega ratio over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`omega_ratio`.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = omega_ratio(r[i - window + 1 : i + 1], threshold)
+    return out
