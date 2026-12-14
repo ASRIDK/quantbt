@@ -600,3 +600,15 @@ def rolling_win_rate(returns, window: int) -> np.ndarray:
     for i in range(window - 1, len(r)):
         out[i] = win_rate(r[i - window + 1 : i + 1])
     return out
+
+
+def rolling_omega_ratio(returns, window: int, threshold: float = 0.0) -> np.ndarray:
+    """Omega ratio over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`omega_ratio`.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = omega_ratio(r[i - window + 1 : i + 1], threshold)
+    return out

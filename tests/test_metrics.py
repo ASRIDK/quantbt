@@ -446,3 +446,24 @@ def test_rolling_win_rate_edge_cases():
     assert rolling_win_rate([-0.01] * 4, 2)[-1] == 0.0
     with pytest.raises(ValueError):
         rolling_win_rate([0.01, 0.02], 1)
+
+
+def test_rolling_omega_ratio_matches_windowed_omega():
+    from quantbt.metrics import omega_ratio, rolling_omega_ratio
+
+    r = np.array([0.01, -0.02, 0.03, -0.01, 0.02, -0.01, 0.04])
+    out = rolling_omega_ratio(r, 4, threshold=0.005)
+    assert np.isnan(out[:3]).all()
+    for i in range(3, len(r)):
+        assert out[i] == pytest.approx(omega_ratio(r[i - 3 : i + 1], 0.005))
+
+
+def test_rolling_omega_ratio_edge_cases():
+    from quantbt.metrics import rolling_omega_ratio
+
+    assert len(rolling_omega_ratio([], 3)) == 0
+    assert np.isnan(rolling_omega_ratio([0.01, 0.02], 5)).all()
+    assert rolling_omega_ratio([0.01] * 4, 2)[-1] == float("inf")
+    assert rolling_omega_ratio([0.0] * 4, 2)[-1] == 0.0
+    with pytest.raises(ValueError):
+        rolling_omega_ratio([0.01, 0.02], 1)
