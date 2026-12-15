@@ -612,3 +612,29 @@ def rolling_omega_ratio(returns, window: int, threshold: float = 0.0) -> np.ndar
     for i in range(window - 1, len(r)):
         out[i] = omega_ratio(r[i - window + 1 : i + 1], threshold)
     return out
+
+
+def rolling_tail_ratio(returns, window: int, percentile: float = 95.0) -> np.ndarray:
+    """Tail ratio over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`tail_ratio`.
+    """
+    if not 50.0 < percentile < 100.0:
+        raise ValueError("percentile must be in (50, 100)")
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = tail_ratio(r[i - window + 1 : i + 1], percentile)
+    return out
+
+
+def rolling_profit_factor(returns, window: int) -> np.ndarray:
+    """Profit factor over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`profit_factor`.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = profit_factor(r[i - window + 1 : i + 1])
+    return out
