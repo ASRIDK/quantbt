@@ -467,3 +467,46 @@ def test_rolling_omega_ratio_edge_cases():
     assert rolling_omega_ratio([0.0] * 4, 2)[-1] == 0.0
     with pytest.raises(ValueError):
         rolling_omega_ratio([0.01, 0.02], 1)
+
+
+def test_rolling_tail_ratio_matches_windowed_tail_ratio():
+    from quantbt.metrics import rolling_tail_ratio, tail_ratio
+
+    r = np.array([0.01, -0.02, 0.03, -0.01, 0.02, -0.01, 0.04, -0.03])
+    out = rolling_tail_ratio(r, 5, percentile=90.0)
+    assert np.isnan(out[:4]).all()
+    for i in range(4, len(r)):
+        assert out[i] == pytest.approx(tail_ratio(r[i - 4 : i + 1], 90.0))
+
+
+def test_rolling_tail_ratio_edge_cases():
+    from quantbt.metrics import rolling_tail_ratio
+
+    assert len(rolling_tail_ratio([], 3)) == 0
+    assert np.isnan(rolling_tail_ratio([0.01, 0.02], 5)).all()
+    assert rolling_tail_ratio([0.01] * 4, 2)[-1] == pytest.approx(1.0)
+    with pytest.raises(ValueError):
+        rolling_tail_ratio([0.01, 0.02], 1)
+    with pytest.raises(ValueError):
+        rolling_tail_ratio([0.01, 0.02], 2, percentile=40.0)
+
+
+def test_rolling_profit_factor_matches_windowed_profit_factor():
+    from quantbt.metrics import profit_factor, rolling_profit_factor
+
+    r = np.array([0.01, -0.02, 0.03, -0.01, 0.02, -0.01, 0.04])
+    out = rolling_profit_factor(r, 4)
+    assert np.isnan(out[:3]).all()
+    for i in range(3, len(r)):
+        assert out[i] == pytest.approx(profit_factor(r[i - 3 : i + 1]))
+
+
+def test_rolling_profit_factor_edge_cases():
+    from quantbt.metrics import rolling_profit_factor
+
+    assert len(rolling_profit_factor([], 3)) == 0
+    assert np.isnan(rolling_profit_factor([0.01, 0.02], 5)).all()
+    assert rolling_profit_factor([0.01] * 4, 2)[-1] == float("inf")
+    assert rolling_profit_factor([0.0] * 4, 2)[-1] == 0.0
+    with pytest.raises(ValueError):
+        rolling_profit_factor([0.01, 0.02], 1)
