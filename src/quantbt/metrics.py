@@ -638,3 +638,27 @@ def rolling_profit_factor(returns, window: int) -> np.ndarray:
     for i in range(window - 1, len(r)):
         out[i] = profit_factor(r[i - window + 1 : i + 1])
     return out
+
+
+def rolling_skewness(returns, window: int) -> np.ndarray:
+    """Skewness over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`skewness`.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = skewness(r[i - window + 1 : i + 1])
+    return out
+
+
+def rolling_excess_kurtosis(returns, window: int) -> np.ndarray:
+    """Excess kurtosis over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`excess_kurtosis`.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = excess_kurtosis(r[i - window + 1 : i + 1])
+    return out

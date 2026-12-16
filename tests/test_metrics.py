@@ -510,3 +510,45 @@ def test_rolling_profit_factor_edge_cases():
     assert rolling_profit_factor([0.0] * 4, 2)[-1] == 0.0
     with pytest.raises(ValueError):
         rolling_profit_factor([0.01, 0.02], 1)
+
+
+def test_rolling_skewness_matches_windowed_skewness():
+    from quantbt.metrics import rolling_skewness, skewness
+
+    r = np.array([0.01, -0.02, 0.03, -0.01, 0.02, -0.01, 0.04, -0.03])
+    out = rolling_skewness(r, 5)
+    assert np.isnan(out[:4]).all()
+    for i in range(4, len(r)):
+        assert out[i] == pytest.approx(skewness(r[i - 4 : i + 1]))
+
+
+def test_rolling_skewness_edge_cases():
+    from quantbt.metrics import rolling_skewness
+
+    assert len(rolling_skewness([], 3)) == 0
+    assert np.isnan(rolling_skewness([0.01, 0.02], 5)).all()
+    assert rolling_skewness([0.01] * 4, 3)[-1] == 0.0
+    with pytest.raises(ValueError):
+        rolling_skewness([0.01, 0.02], 1)
+
+
+def test_rolling_excess_kurtosis_matches_windowed_kurtosis():
+    from quantbt.metrics import excess_kurtosis, rolling_excess_kurtosis
+
+    r = np.array([0.01, -0.02, 0.03, -0.01, 0.02, -0.01, 0.04, -0.03])
+    out = rolling_excess_kurtosis(r, 6)
+    assert np.isnan(out[:5]).all()
+    for i in range(5, len(r)):
+        assert out[i] == pytest.approx(excess_kurtosis(r[i - 5 : i + 1]))
+
+
+def test_rolling_excess_kurtosis_edge_cases():
+    from quantbt.metrics import rolling_excess_kurtosis
+
+    assert len(rolling_excess_kurtosis([], 3)) == 0
+    assert np.isnan(rolling_excess_kurtosis([0.01, 0.02], 5)).all()
+    assert rolling_excess_kurtosis([0.01] * 5, 4)[-1] == 0.0
+    # windows shorter than 4 observations fall back to 0.0
+    assert rolling_excess_kurtosis([0.01, 0.03, -0.02, 0.01], 3)[-1] == 0.0
+    with pytest.raises(ValueError):
+        rolling_excess_kurtosis([0.01, 0.02], 1)
