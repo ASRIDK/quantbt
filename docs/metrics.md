@@ -36,6 +36,8 @@ a benchmark series of the same length.
 | `rolling_tail_ratio` | tail ratio over each trailing window (NaN until the window fills) |
 | `rolling_profit_factor` | gross gains over gross losses within each trailing window (NaN until the window fills) |
 | `rolling_win_rate` | fraction of strictly positive returns over each trailing window (NaN until the window fills) |
+| `rolling_skewness` | skewness of returns over each trailing window (NaN until the window fills) |
+| `rolling_excess_kurtosis` | excess kurtosis of returns over each trailing window (NaN until the window fills) |
 | `rolling_beta` | beta versus a benchmark over each trailing window (NaN until the window fills) |
 | `rolling_alpha` | annualised Jensen's alpha versus a benchmark over each trailing window (NaN until the window fills) |
 | `rolling_information_ratio` | annualised information ratio versus a benchmark over each trailing window (NaN until the window fills) |
