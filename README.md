@@ -37,3 +37,4 @@ quantbt run prices.csv --strategy sma --fast 10 --slow 30 --commission-bps 5 --j
 - [x] Rolling win rate metric (`rolling_win_rate`)
 - [x] Rolling tail ratio and profit factor metrics (`rolling_tail_ratio`, `rolling_profit_factor`)
 - [x] Rolling skewness and excess kurtosis metrics (`rolling_skewness`, `rolling_excess_kurtosis`)
+- [x] Rolling ulcer index and gain-to-pain metrics (`rolling_ulcer_index`, `rolling_gain_to_pain_ratio`)

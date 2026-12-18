@@ -552,3 +552,51 @@ def test_rolling_excess_kurtosis_edge_cases():
     assert rolling_excess_kurtosis([0.01, 0.03, -0.02, 0.01], 3)[-1] == 0.0
     with pytest.raises(ValueError):
         rolling_excess_kurtosis([0.01, 0.02], 1)
+
+
+def test_rolling_ulcer_index_matches_windowed_ulcer_index():
+    from quantbt.metrics import rolling_ulcer_index, ulcer_index
+
+    r = np.array([0.01, -0.02, 0.03, -0.01, 0.02, -0.01, 0.04, -0.03])
+    out = rolling_ulcer_index(r, 4)
+    assert np.isnan(out[:3]).all()
+    for i in range(3, len(r)):
+        assert out[i] == pytest.approx(ulcer_index(r[i - 3 : i + 1]))
+
+
+def test_rolling_ulcer_index_ignores_drawdowns_outside_window():
+    from quantbt.metrics import rolling_ulcer_index
+
+    out = rolling_ulcer_index([-0.2, 0.01, 0.01, 0.01], 3)
+    assert out[2] > 0.0
+    assert out[3] == 0.0
+
+
+def test_rolling_ulcer_index_edge_cases():
+    from quantbt.metrics import rolling_ulcer_index
+
+    assert len(rolling_ulcer_index([], 3)) == 0
+    assert np.isnan(rolling_ulcer_index([0.01, 0.02], 5)).all()
+    with pytest.raises(ValueError):
+        rolling_ulcer_index([0.01, 0.02], 1)
+
+
+def test_rolling_gain_to_pain_ratio_matches_windowed_ratio():
+    from quantbt.metrics import gain_to_pain_ratio, rolling_gain_to_pain_ratio
+
+    r = np.array([0.01, -0.02, 0.03, -0.01, 0.02, -0.01, 0.04, -0.03])
+    out = rolling_gain_to_pain_ratio(r, 5)
+    assert np.isnan(out[:4]).all()
+    for i in range(4, len(r)):
+        assert out[i] == pytest.approx(gain_to_pain_ratio(r[i - 4 : i + 1]))
+
+
+def test_rolling_gain_to_pain_ratio_edge_cases():
+    from quantbt.metrics import rolling_gain_to_pain_ratio
+
+    assert len(rolling_gain_to_pain_ratio([], 3)) == 0
+    assert np.isnan(rolling_gain_to_pain_ratio([0.01, 0.02], 5)).all()
+    assert rolling_gain_to_pain_ratio([0.01] * 4, 2)[-1] == float("inf")
+    assert rolling_gain_to_pain_ratio([0.0] * 4, 2)[-1] == 0.0
+    with pytest.raises(ValueError):
+        rolling_gain_to_pain_ratio([0.01, 0.02], 1)
