@@ -662,3 +662,28 @@ def rolling_excess_kurtosis(returns, window: int) -> np.ndarray:
     for i in range(window - 1, len(r)):
         out[i] = excess_kurtosis(r[i - window + 1 : i + 1])
     return out
+
+
+def rolling_ulcer_index(returns, window: int) -> np.ndarray:
+    """Ulcer index over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`ulcer_index`, so drawdowns are
+    measured from the peak inside that window only.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = ulcer_index(r[i - window + 1 : i + 1])
+    return out
+
+
+def rolling_gain_to_pain_ratio(returns, window: int) -> np.ndarray:
+    """Gain-to-pain ratio over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`gain_to_pain_ratio`.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = gain_to_pain_ratio(r[i - window + 1 : i + 1])
+    return out

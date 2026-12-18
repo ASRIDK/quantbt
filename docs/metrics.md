@@ -38,6 +38,8 @@ a benchmark series of the same length.
 | `rolling_win_rate` | fraction of strictly positive returns over each trailing window (NaN until the window fills) |
 | `rolling_skewness` | skewness of returns over each trailing window (NaN until the window fills) |
 | `rolling_excess_kurtosis` | excess kurtosis of returns over each trailing window (NaN until the window fills) |
+| `rolling_ulcer_index` | ulcer index over each trailing window (NaN until the window fills) |
+| `rolling_gain_to_pain_ratio` | gain-to-pain ratio over each trailing window (NaN until the window fills) |
 | `rolling_beta` | beta versus a benchmark over each trailing window (NaN until the window fills) |
 | `rolling_alpha` | annualised Jensen's alpha versus a benchmark over each trailing window (NaN until the window fills) |
 | `rolling_information_ratio` | annualised information ratio versus a benchmark over each trailing window (NaN until the window fills) |
