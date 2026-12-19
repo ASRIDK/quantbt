@@ -687,3 +687,27 @@ def rolling_gain_to_pain_ratio(returns, window: int) -> np.ndarray:
     for i in range(window - 1, len(r)):
         out[i] = gain_to_pain_ratio(r[i - window + 1 : i + 1])
     return out
+
+
+def rolling_pain_index(returns, window: int) -> np.ndarray:
+    """Pain index over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`pain_index`.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = pain_index(r[i - window + 1 : i + 1])
+    return out
+
+
+def rolling_recovery_factor(returns, window: int) -> np.ndarray:
+    """Recovery factor over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`recovery_factor`.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = recovery_factor(r[i - window + 1 : i + 1])
+    return out

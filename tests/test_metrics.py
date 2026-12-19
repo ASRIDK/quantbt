@@ -600,3 +600,43 @@ def test_rolling_gain_to_pain_ratio_edge_cases():
     assert rolling_gain_to_pain_ratio([0.0] * 4, 2)[-1] == 0.0
     with pytest.raises(ValueError):
         rolling_gain_to_pain_ratio([0.01, 0.02], 1)
+
+
+def test_rolling_pain_index_matches_windowed_pain_index():
+    from quantbt.metrics import pain_index, rolling_pain_index
+
+    r = np.array([0.01, -0.02, 0.03, -0.01, 0.02, -0.01, 0.04, -0.03])
+    out = rolling_pain_index(r, 4)
+    assert np.isnan(out[:3]).all()
+    for i in range(3, len(r)):
+        assert out[i] == pytest.approx(pain_index(r[i - 3 : i + 1]))
+
+
+def test_rolling_pain_index_ignores_drawdowns_outside_window():
+    from quantbt.metrics import rolling_pain_index
+
+    out = rolling_pain_index([-0.2, 0.01, 0.01, 0.01], 3)
+    assert out[2] > 0.0
+    assert out[3] == 0.0
+
+
+def test_rolling_recovery_factor_matches_windowed_factor():
+    from quantbt.metrics import recovery_factor, rolling_recovery_factor
+
+    r = np.array([0.01, -0.02, 0.03, -0.01, 0.02, -0.01, 0.04, -0.03])
+    out = rolling_recovery_factor(r, 5)
+    assert np.isnan(out[:4]).all()
+    for i in range(4, len(r)):
+        assert out[i] == pytest.approx(recovery_factor(r[i - 4 : i + 1]))
+
+
+def test_rolling_pain_and_recovery_edge_cases():
+    from quantbt.metrics import rolling_pain_index, rolling_recovery_factor
+
+    for fn in (rolling_pain_index, rolling_recovery_factor):
+        assert len(fn([], 3)) == 0
+        assert np.isnan(fn([0.01, 0.02], 5)).all()
+        with pytest.raises(ValueError):
+            fn([0.01, 0.02], 1)
+    # a window with no drawdown yields 0.0 rather than NaN or inf
+    assert rolling_recovery_factor([0.01, 0.01, 0.01], 3)[-1] == 0.0
