@@ -42,6 +42,8 @@ a benchmark series of the same length.
 | `rolling_gain_to_pain_ratio` | gain-to-pain ratio over each trailing window (NaN until the window fills) |
 | `rolling_pain_index` | pain index (mean drawdown) over each trailing window (NaN until the window fills) |
 | `rolling_recovery_factor` | recovery factor over each trailing window (NaN until the window fills) |
+| `rolling_martin_ratio` | Martin ratio (annualised return / ulcer index) over each trailing window (NaN until the window fills) |
+| `rolling_pain_ratio` | pain ratio (annualised return / pain index) over each trailing window (NaN until the window fills) |
 | `rolling_beta` | beta versus a benchmark over each trailing window (NaN until the window fills) |
 | `rolling_alpha` | annualised Jensen's alpha versus a benchmark over each trailing window (NaN until the window fills) |
 | `rolling_information_ratio` | annualised information ratio versus a benchmark over each trailing window (NaN until the window fills) |

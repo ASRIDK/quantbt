@@ -640,3 +640,31 @@ def test_rolling_pain_and_recovery_edge_cases():
             fn([0.01, 0.02], 1)
     # a window with no drawdown yields 0.0 rather than NaN or inf
     assert rolling_recovery_factor([0.01, 0.01, 0.01], 3)[-1] == 0.0
+
+
+def test_rolling_martin_and_pain_ratio_match_windowed_ratios():
+    from quantbt.metrics import (
+        martin_ratio,
+        pain_ratio,
+        rolling_martin_ratio,
+        rolling_pain_ratio,
+    )
+
+    r = np.array([0.01, -0.02, 0.03, -0.01, 0.02, -0.01, 0.04, -0.03])
+    for rolling, single in ((rolling_martin_ratio, martin_ratio), (rolling_pain_ratio, pain_ratio)):
+        out = rolling(r, 4, periods_per_year=52)
+        assert np.isnan(out[:3]).all()
+        for i in range(3, len(r)):
+            assert out[i] == pytest.approx(single(r[i - 3 : i + 1], 52))
+
+
+def test_rolling_martin_and_pain_ratio_edge_cases():
+    from quantbt.metrics import rolling_martin_ratio, rolling_pain_ratio
+
+    for fn in (rolling_martin_ratio, rolling_pain_ratio):
+        assert len(fn([], 3)) == 0
+        assert np.isnan(fn([0.01, 0.02], 5)).all()
+        with pytest.raises(ValueError):
+            fn([0.01, 0.02], 1)
+        # a window with no drawdown yields 0.0 rather than NaN or inf
+        assert fn([0.01, 0.01, 0.01], 3)[-1] == 0.0
