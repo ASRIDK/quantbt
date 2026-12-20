@@ -39,3 +39,4 @@ quantbt run prices.csv --strategy sma --fast 10 --slow 30 --commission-bps 5 --j
 - [x] Rolling skewness and excess kurtosis metrics (`rolling_skewness`, `rolling_excess_kurtosis`)
 - [x] Rolling ulcer index and gain-to-pain metrics (`rolling_ulcer_index`, `rolling_gain_to_pain_ratio`)
 - [x] Rolling pain index and recovery factor metrics (`rolling_pain_index`, `rolling_recovery_factor`)
+- [x] Rolling Martin and pain ratio metrics (`rolling_martin_ratio`, `rolling_pain_ratio`)

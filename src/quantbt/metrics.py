@@ -711,3 +711,27 @@ def rolling_recovery_factor(returns, window: int) -> np.ndarray:
     for i in range(window - 1, len(r)):
         out[i] = recovery_factor(r[i - window + 1 : i + 1])
     return out
+
+
+def rolling_martin_ratio(returns, window: int, periods_per_year: int = 252) -> np.ndarray:
+    """Martin ratio over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`martin_ratio`.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = martin_ratio(r[i - window + 1 : i + 1], periods_per_year)
+    return out
+
+
+def rolling_pain_ratio(returns, window: int, periods_per_year: int = 252) -> np.ndarray:
+    """Pain ratio over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`pain_ratio`.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = pain_ratio(r[i - window + 1 : i + 1], periods_per_year)
+    return out
