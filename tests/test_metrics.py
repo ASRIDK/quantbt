@@ -668,3 +668,24 @@ def test_rolling_martin_and_pain_ratio_edge_cases():
             fn([0.01, 0.02], 1)
         # a window with no drawdown yields 0.0 rather than NaN or inf
         assert fn([0.01, 0.01, 0.01], 3)[-1] == 0.0
+
+
+def test_rolling_burke_ratio_matches_windowed_ratio():
+    from quantbt.metrics import burke_ratio, rolling_burke_ratio
+
+    r = np.array([0.01, -0.02, 0.03, -0.01, 0.02, -0.01, 0.04, -0.03])
+    out = rolling_burke_ratio(r, 4, periods_per_year=52)
+    assert np.isnan(out[:3]).all()
+    for i in range(3, len(r)):
+        assert out[i] == pytest.approx(burke_ratio(r[i - 3 : i + 1], 52))
+
+
+def test_rolling_burke_ratio_edge_cases():
+    from quantbt.metrics import rolling_burke_ratio
+
+    assert len(rolling_burke_ratio([], 3)) == 0
+    assert np.isnan(rolling_burke_ratio([0.01, 0.02], 5)).all()
+    with pytest.raises(ValueError):
+        rolling_burke_ratio([0.01, 0.02], 1)
+    # a window with no drawdown yields 0.0 rather than NaN or inf
+    assert rolling_burke_ratio([0.01, 0.01, 0.01], 3)[-1] == 0.0

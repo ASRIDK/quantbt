@@ -735,3 +735,15 @@ def rolling_pain_ratio(returns, window: int, periods_per_year: int = 252) -> np.
     for i in range(window - 1, len(r)):
         out[i] = pain_ratio(r[i - window + 1 : i + 1], periods_per_year)
     return out
+
+
+def rolling_burke_ratio(returns, window: int, periods_per_year: int = 252) -> np.ndarray:
+    """Burke ratio over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`burke_ratio`.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = burke_ratio(r[i - window + 1 : i + 1], periods_per_year)
+    return out
