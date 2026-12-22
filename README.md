@@ -41,3 +41,4 @@ quantbt run prices.csv --strategy sma --fast 10 --slow 30 --commission-bps 5 --j
 - [x] Rolling pain index and recovery factor metrics (`rolling_pain_index`, `rolling_recovery_factor`)
 - [x] Rolling Martin and pain ratio metrics (`rolling_martin_ratio`, `rolling_pain_ratio`)
 - [x] Rolling Burke ratio metric (`rolling_burke_ratio`)
+- [x] Rolling payoff ratio metric (`rolling_payoff_ratio`)

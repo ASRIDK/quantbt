@@ -747,3 +747,16 @@ def rolling_burke_ratio(returns, window: int, periods_per_year: int = 252) -> np
     for i in range(window - 1, len(r)):
         out[i] = burke_ratio(r[i - window + 1 : i + 1], periods_per_year)
     return out
+
+
+def rolling_payoff_ratio(returns, window: int) -> np.ndarray:
+    """Payoff ratio over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`payoff_ratio`, so a window with wins
+    but no losses is ``inf`` and one with no wins is 0.0.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = payoff_ratio(r[i - window + 1 : i + 1])
+    return out

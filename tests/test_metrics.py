@@ -689,3 +689,25 @@ def test_rolling_burke_ratio_edge_cases():
         rolling_burke_ratio([0.01, 0.02], 1)
     # a window with no drawdown yields 0.0 rather than NaN or inf
     assert rolling_burke_ratio([0.01, 0.01, 0.01], 3)[-1] == 0.0
+
+
+def test_rolling_payoff_ratio_matches_windowed_ratio():
+    from quantbt.metrics import payoff_ratio, rolling_payoff_ratio
+
+    r = np.array([0.01, -0.02, 0.03, -0.01, 0.02, -0.01, 0.04, -0.03])
+    out = rolling_payoff_ratio(r, 4)
+    assert np.isnan(out[:3]).all()
+    for i in range(3, len(r)):
+        assert out[i] == pytest.approx(payoff_ratio(r[i - 3 : i + 1]))
+
+
+def test_rolling_payoff_ratio_edge_cases():
+    from quantbt.metrics import rolling_payoff_ratio
+
+    assert len(rolling_payoff_ratio([], 3)) == 0
+    assert np.isnan(rolling_payoff_ratio([0.01, 0.02], 5)).all()
+    with pytest.raises(ValueError):
+        rolling_payoff_ratio([0.01, 0.02], 1)
+    # wins without losses are inf, losses without wins are 0.0
+    assert rolling_payoff_ratio([0.01, 0.02, 0.03], 3)[-1] == float("inf")
+    assert rolling_payoff_ratio([-0.01, -0.02, -0.03], 3)[-1] == 0.0
