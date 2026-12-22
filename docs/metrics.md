@@ -46,6 +46,7 @@ a benchmark series of the same length.
 | `rolling_pain_ratio` | pain ratio (annualised return / pain index) over each trailing window (NaN until the window fills) |
 | `rolling_burke_ratio` | Burke ratio (annualised return / root of summed squared drawdown troughs) over each trailing window (NaN until the window fills) |
 | `rolling_payoff_ratio` | average win over average loss over each trailing window (NaN until the window fills) |
+| `rolling_kelly_fraction` | Kelly-optimal fraction of capital (unclipped) over each trailing window (NaN until the window fills) |
 | `rolling_beta` | beta versus a benchmark over each trailing window (NaN until the window fills) |
 | `rolling_alpha` | annualised Jensen's alpha versus a benchmark over each trailing window (NaN until the window fills) |
 | `rolling_information_ratio` | annualised information ratio versus a benchmark over each trailing window (NaN until the window fills) |

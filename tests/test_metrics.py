@@ -711,3 +711,27 @@ def test_rolling_payoff_ratio_edge_cases():
     # wins without losses are inf, losses without wins are 0.0
     assert rolling_payoff_ratio([0.01, 0.02, 0.03], 3)[-1] == float("inf")
     assert rolling_payoff_ratio([-0.01, -0.02, -0.03], 3)[-1] == 0.0
+
+
+def test_rolling_kelly_fraction_matches_windowed_fraction():
+    from quantbt.metrics import kelly_fraction, rolling_kelly_fraction
+
+    r = np.array([0.01, -0.02, 0.03, -0.01, 0.02, -0.01, 0.04, -0.03])
+    out = rolling_kelly_fraction(r, 5)
+    assert np.isnan(out[:4]).all()
+    for i in range(4, len(r)):
+        assert out[i] == pytest.approx(kelly_fraction(r[i - 4 : i + 1]))
+
+
+def test_rolling_kelly_fraction_edge_cases():
+    from quantbt.metrics import rolling_kelly_fraction
+
+    assert len(rolling_kelly_fraction([], 3)) == 0
+    assert np.isnan(rolling_kelly_fraction([0.01, 0.02], 5)).all()
+    with pytest.raises(ValueError):
+        rolling_kelly_fraction([0.01, 0.02], 1)
+    # all wins -> 1.0, all losses or flat -> 0.0, and a losing edge goes negative
+    assert rolling_kelly_fraction([0.01, 0.02, 0.03], 3)[-1] == 1.0
+    assert rolling_kelly_fraction([-0.01, -0.02, -0.03], 3)[-1] == 0.0
+    assert rolling_kelly_fraction([0.0, 0.0, 0.0], 3)[-1] == 0.0
+    assert rolling_kelly_fraction([0.01, -0.03, -0.03, 0.01], 4)[-1] < 0

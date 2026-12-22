@@ -760,3 +760,16 @@ def rolling_payoff_ratio(returns, window: int) -> np.ndarray:
     for i in range(window - 1, len(r)):
         out[i] = payoff_ratio(r[i - window + 1 : i + 1])
     return out
+
+
+def rolling_kelly_fraction(returns, window: int) -> np.ndarray:
+    """Kelly fraction over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`kelly_fraction`, so values are not
+    clipped and can be negative when a window shows no edge.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = kelly_fraction(r[i - window + 1 : i + 1])
+    return out
