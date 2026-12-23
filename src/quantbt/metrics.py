@@ -773,3 +773,16 @@ def rolling_kelly_fraction(returns, window: int) -> np.ndarray:
     for i in range(window - 1, len(r)):
         out[i] = kelly_fraction(r[i - window + 1 : i + 1])
     return out
+
+
+def rolling_max_drawdown_duration(returns, window: int) -> np.ndarray:
+    """Longest drawdown, in periods, over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`max_drawdown_duration`, so peaks are
+    taken from inside that window only and values never exceed ``window``.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = max_drawdown_duration(r[i - window + 1 : i + 1])
+    return out

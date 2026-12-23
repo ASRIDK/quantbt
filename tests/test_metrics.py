@@ -735,3 +735,25 @@ def test_rolling_kelly_fraction_edge_cases():
     assert rolling_kelly_fraction([-0.01, -0.02, -0.03], 3)[-1] == 0.0
     assert rolling_kelly_fraction([0.0, 0.0, 0.0], 3)[-1] == 0.0
     assert rolling_kelly_fraction([0.01, -0.03, -0.03, 0.01], 4)[-1] < 0
+
+
+def test_rolling_max_drawdown_duration_matches_windowed_duration():
+    from quantbt.metrics import max_drawdown_duration, rolling_max_drawdown_duration
+
+    r = np.array([0.1, -0.05, 0.01, 0.01, 0.1, -0.01, -0.02, 0.03])
+    out = rolling_max_drawdown_duration(r, 4)
+    assert np.isnan(out[:3]).all()
+    for i in range(3, len(r)):
+        assert out[i] == max_drawdown_duration(r[i - 3 : i + 1])
+
+
+def test_rolling_max_drawdown_duration_edge_cases():
+    from quantbt.metrics import rolling_max_drawdown_duration
+
+    assert len(rolling_max_drawdown_duration([], 3)) == 0
+    assert np.isnan(rolling_max_drawdown_duration([0.01, 0.02], 5)).all()
+    with pytest.raises(ValueError):
+        rolling_max_drawdown_duration([0.01, 0.02], 1)
+    # steady gains never draw down; a steady slide spends the whole window underwater
+    assert rolling_max_drawdown_duration([0.01, 0.02, 0.03], 3)[-1] == 0
+    assert rolling_max_drawdown_duration([-0.01, -0.02, -0.03], 3)[-1] == 3
