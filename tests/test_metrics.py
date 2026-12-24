@@ -757,3 +757,24 @@ def test_rolling_max_drawdown_duration_edge_cases():
     # steady gains never draw down; a steady slide spends the whole window underwater
     assert rolling_max_drawdown_duration([0.01, 0.02, 0.03], 3)[-1] == 0
     assert rolling_max_drawdown_duration([-0.01, -0.02, -0.03], 3)[-1] == 3
+
+
+def test_rolling_annualized_return_matches_windowed_cagr():
+    from quantbt.metrics import annualized_return, rolling_annualized_return
+
+    r = np.array([0.01, -0.02, 0.03, 0.005, -0.01, 0.02])
+    out = rolling_annualized_return(r, 3, periods_per_year=12)
+    assert np.isnan(out[:2]).all()
+    for i in range(2, len(r)):
+        assert out[i] == pytest.approx(annualized_return(r[i - 2 : i + 1], 12))
+
+
+def test_rolling_annualized_return_edge_cases():
+    from quantbt.metrics import rolling_annualized_return
+
+    assert len(rolling_annualized_return([], 3)) == 0
+    assert np.isnan(rolling_annualized_return([0.01, 0.02], 5)).all()
+    with pytest.raises(ValueError):
+        rolling_annualized_return([0.01, 0.02], 1)
+    # a total wipe-out inside the window is a -100% annual return
+    assert rolling_annualized_return([0.01, -1.0, 0.02], 3)[-1] == -1.0

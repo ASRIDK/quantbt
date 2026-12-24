@@ -786,3 +786,16 @@ def rolling_max_drawdown_duration(returns, window: int) -> np.ndarray:
     for i in range(window - 1, len(r)):
         out[i] = max_drawdown_duration(r[i - window + 1 : i + 1])
     return out
+
+
+def rolling_annualized_return(returns, window: int, periods_per_year: int = 252) -> np.ndarray:
+    """Compound annual growth rate over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`annualized_return`, so a window that
+    loses everything is -1.0.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = annualized_return(r[i - window + 1 : i + 1], periods_per_year)
+    return out
