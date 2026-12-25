@@ -778,3 +778,40 @@ def test_rolling_annualized_return_edge_cases():
         rolling_annualized_return([0.01, 0.02], 1)
     # a total wipe-out inside the window is a -100% annual return
     assert rolling_annualized_return([0.01, -1.0, 0.02], 3)[-1] == -1.0
+
+
+def test_downside_deviation_is_rms_of_shortfalls():
+    from quantbt.metrics import downside_deviation
+
+    r = np.array([0.01, -0.02, 0.03, -0.01, 0.005])
+    dd = downside_deviation(r, periods_per_year=12)
+    assert dd == pytest.approx(np.sqrt((0.02**2 + 0.01**2) / 5) * np.sqrt(12))
+    # a higher target counts more returns as downside
+    assert downside_deviation(r, 12, target=0.02) > dd
+
+
+def test_downside_deviation_edge_cases():
+    from quantbt.metrics import downside_deviation
+
+    assert downside_deviation([]) == 0.0
+    assert downside_deviation([0.01, 0.02, 0.03]) == 0.0
+
+
+def test_rolling_downside_deviation_matches_windowed_value():
+    from quantbt.metrics import downside_deviation, rolling_downside_deviation
+
+    r = np.array([0.01, -0.02, 0.03, -0.01, 0.005, -0.015])
+    out = rolling_downside_deviation(r, 3, periods_per_year=12)
+    assert np.isnan(out[:2]).all()
+    for i in range(2, len(r)):
+        assert out[i] == pytest.approx(downside_deviation(r[i - 2 : i + 1], 12))
+
+
+def test_rolling_downside_deviation_edge_cases():
+    from quantbt.metrics import rolling_downside_deviation
+
+    assert len(rolling_downside_deviation([], 3)) == 0
+    assert np.isnan(rolling_downside_deviation([0.01, 0.02], 5)).all()
+    with pytest.raises(ValueError):
+        rolling_downside_deviation([0.01, 0.02], 1)
+    assert rolling_downside_deviation([0.01, 0.02, 0.03], 3)[-1] == 0.0

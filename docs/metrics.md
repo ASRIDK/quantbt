@@ -8,6 +8,7 @@ a benchmark series of the same length.
 | --- | --- |
 | `sharpe_ratio` | annualised excess return over volatility |
 | `sortino_ratio` | excess return over downside deviation |
+| `downside_deviation` | annualised root-mean-square of returns below a target |
 | `max_drawdown` | worst peak-to-trough loss (negative fraction) |
 | `max_drawdown_duration` | longest time spent below a prior peak, in periods |
 | `value_at_risk`, `cvar` | historical VaR / expected shortfall, as positive loss fractions |
@@ -48,6 +49,7 @@ a benchmark series of the same length.
 | `rolling_payoff_ratio` | average win over average loss over each trailing window (NaN until the window fills) |
 | `rolling_kelly_fraction` | Kelly-optimal fraction of capital (unclipped) over each trailing window (NaN until the window fills) |
 | `rolling_max_drawdown_duration` | longest time spent below a prior peak, in periods, over each trailing window (NaN until the window fills) |
+| `rolling_downside_deviation` | annualised downside deviation over each trailing window (NaN until the window fills) |
 | `rolling_annualized_return` | CAGR over each trailing window (NaN until the window fills) |
 | `rolling_beta` | beta versus a benchmark over each trailing window (NaN until the window fills) |
 | `rolling_alpha` | annualised Jensen's alpha versus a benchmark over each trailing window (NaN until the window fills) |

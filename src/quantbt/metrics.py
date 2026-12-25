@@ -41,6 +41,20 @@ def sortino_ratio(
     return float(excess.mean() / dd * np.sqrt(periods_per_year))
 
 
+def downside_deviation(returns, periods_per_year: int = 252, target: float = 0.0) -> float:
+    """Annualised downside deviation: root-mean-square of returns below ``target``.
+
+    This is the same denominator :func:`sortino_ratio` uses, scaled by
+    ``sqrt(periods_per_year)``. Returns 0.0 for an empty series or one with no
+    returns below ``target``.
+    """
+    r = np.asarray(returns, dtype=float)
+    if len(r) == 0:
+        return 0.0
+    downside = np.minimum(r - target, 0.0)
+    return float(np.sqrt(np.mean(downside**2)) * np.sqrt(periods_per_year))
+
+
 def value_at_risk(returns, confidence: float = 0.95) -> float:
     """Historical VaR, reported as a positive loss fraction.
 
@@ -798,4 +812,19 @@ def rolling_annualized_return(returns, window: int, periods_per_year: int = 252)
     out = np.full(len(r), np.nan)
     for i in range(window - 1, len(r)):
         out[i] = annualized_return(r[i - window + 1 : i + 1], periods_per_year)
+    return out
+
+
+def rolling_downside_deviation(
+    returns, window: int, periods_per_year: int = 252, target: float = 0.0
+) -> np.ndarray:
+    """Annualised downside deviation over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`downside_deviation`, so windows with no
+    returns below ``target`` yield 0.0.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = downside_deviation(r[i - window + 1 : i + 1], periods_per_year, target)
     return out
