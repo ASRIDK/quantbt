@@ -815,3 +815,40 @@ def test_rolling_downside_deviation_edge_cases():
     with pytest.raises(ValueError):
         rolling_downside_deviation([0.01, 0.02], 1)
     assert rolling_downside_deviation([0.01, 0.02, 0.03], 3)[-1] == 0.0
+
+
+def test_max_losing_streak_counts_longest_run():
+    from quantbt.metrics import max_losing_streak
+
+    r = [0.01, -0.01, -0.02, -0.03, 0.02, -0.01, 0.0, -0.02, -0.02]
+    assert max_losing_streak(r) == 3
+    # a flat period breaks the streak
+    assert max_losing_streak([-0.01, 0.0, -0.01]) == 1
+
+
+def test_max_losing_streak_edge_cases():
+    from quantbt.metrics import max_losing_streak
+
+    assert max_losing_streak([]) == 0
+    assert max_losing_streak([0.01, 0.02]) == 0
+    assert max_losing_streak([-0.01, -0.02, -0.03]) == 3
+
+
+def test_rolling_max_losing_streak_matches_windowed_value():
+    from quantbt.metrics import max_losing_streak, rolling_max_losing_streak
+
+    r = np.array([0.01, -0.02, -0.03, 0.01, -0.01, -0.02, -0.01])
+    out = rolling_max_losing_streak(r, 4)
+    assert np.isnan(out[:3]).all()
+    for i in range(3, len(r)):
+        assert out[i] == max_losing_streak(r[i - 3 : i + 1])
+    assert out[-1] == 3
+
+
+def test_rolling_max_losing_streak_edge_cases():
+    from quantbt.metrics import rolling_max_losing_streak
+
+    assert len(rolling_max_losing_streak([], 3)) == 0
+    assert np.isnan(rolling_max_losing_streak([0.01, 0.02], 5)).all()
+    with pytest.raises(ValueError):
+        rolling_max_losing_streak([-0.01, -0.02], 1)

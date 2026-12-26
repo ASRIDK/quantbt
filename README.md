@@ -46,3 +46,4 @@ quantbt run prices.csv --strategy sma --fast 10 --slow 30 --commission-bps 5 --j
 - [x] Rolling max drawdown duration metric (`rolling_max_drawdown_duration`)
 - [x] Rolling annualised return metric (`rolling_annualized_return`)
 - [x] Downside deviation metrics (`downside_deviation`, `rolling_downside_deviation`)
+- [x] Losing streak metrics (`max_losing_streak`, `rolling_max_losing_streak`)

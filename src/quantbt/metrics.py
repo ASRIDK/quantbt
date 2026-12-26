@@ -55,6 +55,20 @@ def downside_deviation(returns, periods_per_year: int = 252, target: float = 0.0
     return float(np.sqrt(np.mean(downside**2)) * np.sqrt(periods_per_year))
 
 
+def max_losing_streak(returns) -> int:
+    """Longest run of consecutive periods with a strictly negative return.
+
+    A zero or positive return ends the streak. Returns 0 for an empty series
+    or one without losses.
+    """
+    r = np.asarray(returns, dtype=float)
+    longest = current = 0
+    for x in r:
+        current = current + 1 if x < 0 else 0
+        longest = max(longest, current)
+    return longest
+
+
 def value_at_risk(returns, confidence: float = 0.95) -> float:
     """Historical VaR, reported as a positive loss fraction.
 
@@ -827,4 +841,17 @@ def rolling_downside_deviation(
     out = np.full(len(r), np.nan)
     for i in range(window - 1, len(r)):
         out[i] = downside_deviation(r[i - window + 1 : i + 1], periods_per_year, target)
+    return out
+
+
+def rolling_max_losing_streak(returns, window: int) -> np.ndarray:
+    """Longest losing streak over a trailing ``window`` (NaN until the window is full).
+
+    Each window is evaluated with :func:`max_losing_streak`, so streaks are
+    counted from inside that window only and never exceed ``window``.
+    """
+    r = _check_window(returns, window)
+    out = np.full(len(r), np.nan)
+    for i in range(window - 1, len(r)):
+        out[i] = max_losing_streak(r[i - window + 1 : i + 1])
     return out
